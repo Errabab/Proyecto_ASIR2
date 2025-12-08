@@ -1,111 +1,225 @@
 #!/usr/bin/env python3
 import nmap
-import os
+import whois
+import requests
+import socket
+from fpdf import FPDF
 import smtplib
-from datetime import datetime
+from email.mime.base import MIMEBase
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from email.mime.base import MIMEBase
 from email import encoders
+from datetime import datetime
 
 # ============================
-# 1. ENVÍO DE CORREO
+# CONFIGURACIÓN CORREO
 # ============================
 
-def enviar_informe(ruta_informe):
-    remitente = "esalahr535@g.educaand.es"
-    contraseña = "lqdj uhid csff cjfd"  # contraseña de aplicación Gmail
-    destinatario = "rababsalecahrayam@gmail.com"
-
-    asunto = "Informe de Auditoría Interna"
-    cuerpo = "Adjunto encontrarás el informe generado automáticamente."
-
-    mensaje = MIMEMultipart()
-    mensaje["From"] = remitente
-    mensaje["To"] = destinatario
-    mensaje["Subject"] = asunto
-    mensaje.attach(MIMEText(cuerpo, "plain"))
-
-    # Adjuntar archivo
-    with open(ruta_informe, "rb") as adjunto:
-        parte = MIMEBase("application", "octet-stream")
-        parte.set_payload(adjunto.read())
-        encoders.encode_base64(parte)
-        parte.add_header("Content-Disposition", f"attachment; filename={ruta_informe}")
-        mensaje.attach(parte)
-
-    # Enviar con SMTP
-    servidor = smtplib.SMTP("smtp.gmail.com", 587)
-    servidor.starttls()
-    servidor.login(remitente, contraseña)
-    servidor.send_message(mensaje)
-    servidor.quit()
-
-    print("📧 Informe enviado correctamente.")
-
+REMITENTE = "esalahr535@g.educaand.es"
+CLAVE_APP = "lqdj uhid csff cjfd"
+DESTINATARIO = "rababsalecahrayam@gmail.com"
 
 # ============================
-# 2. ESCANEO RÁPIDO Y EFICIENTE
+# MAPA DE PUERTOS → DESCRIPCIÓN + RIESGO
 # ============================
 
-def escanear(objetivo):
-    print(f"\n🔍 Iniciando escaneo rápido sobre {objetivo}...\n")
+PUERTOS_INFO = {
+    22: ("SSH", "Acceso remoto seguro", "MEDIO", "Usar claves y desactivar login por contraseña"),
+    80: ("HTTP", "Web sin cifrar", "MEDIO", "Forzar HTTPS y usar WAF"),
+    443: ("HTTPS", "Web cifrada", "BAJO", "Mantener certificados actualizados"),
+    3000: ("NodeJS", "Aplicación web", "ALTO", "Restringir acceso por firewall"),
+    3306: ("MySQL", "Base de datos", "ALTO", "Cerrar acceso externo"),
+    5432: ("PostgreSQL", "Base de datos", "ALTO", "Restringir por IP"),
+    9100: ("JetDirect", "Servicio de impresión", "MEDIO", "Cerrar si no se usa"),
+}
 
+# ============================
+# ESCANEO NMAP RÁPIDO
+# ============================
+
+def escanear_puertos(ip):
     nm = nmap.PortScanner()
+    nm.scan(ip, ports="1-2000", arguments="-T4 --open --max-retries 1 --host-timeout 20s")
 
-    # Escaneo rápido (-T4 reduce el tiempo, --top-ports 100 evita bloqueos)
-    nm.scan(hosts=objetivo, ports=None, arguments="-T4 --top-ports 100")
-
-    resultados = {
-        "objetivo": objetivo,
-        "puertos": []
-    }
-
-    for host in nm.all_hosts():
-        for proto in nm[host].all_protocols():
-            puertos = nm[host][proto].keys()
-            for p in puertos:
-                estado = nm[host][proto][p]["state"]
-                servicio = nm[host][proto][p]["name"]
-                resultados["puertos"].append((p, estado, servicio))
-
+    resultados = []
+    if ip in nm.all_hosts():
+        for proto in nm[ip].all_protocols():
+            for p in nm[ip][proto].keys():
+                estado = nm[ip][proto][p]["state"]
+                resultados.append((p, estado))
     return resultados
 
-
 # ============================
-# 3. GENERAR INFORME
-# ============================
-
-def generar_informe(resultados):
-    nombre_informe = f"informe_auditoria_{resultados['objetivo']}.txt"
-
-    with open(nombre_informe, "w") as f:
-        f.write("=== INFORME DE AUDITORÍA INTERNA ===\n")
-        f.write(f"Objetivo: {resultados['objetivo']}\n")
-        f.write(f"Fecha: {datetime.now()}\n\n")
-        f.write("Puertos detectados:\n")
-        f.write("---------------------\n")
-
-        if resultados["puertos"]:
-            for p, estado, servicio in resultados["puertos"]:
-                f.write(f"Puerto {p} - {estado} - {servicio}\n")
-        else:
-            f.write("No se detectaron puertos abiertos.\n")
-
-    print(f"\n📄 Informe generado: {nombre_informe}")
-    return nombre_informe
-
-
-# ============================
-# 4. MAIN
+# WHOIS
 # ============================
 
-if __name__ == "__main__":
-    print("=== Auditoría Interna Completa (White-Box) ===")
-    objetivo = input("Introduce la IP o dominio a escanear: ")
+def obtener_whois(obj):
+    try:
+        return str(whois.whois(obj))
+    except:
+        return "No disponible"
 
-    resultados = escanear(objetivo)
-    informe = generar_informe(resultados)
-    enviar_informe(informe)
+# ============================
+# GEO-IP
+# ============================
 
-    print("\n✅ Auditoría finalizada con éxito.\n")
+def geoip(ip):
+    try:
+        return requests.get(f"http://ip-api.com/json/{ip}").json()
+    except:
+        return {}
+
+# ============================
+# BANNER
+# ============================
+
+def obtener_banner(ip, puerto):
+    try:
+        s = socket.socket()
+        s.settimeout(1)
+        s.connect((ip, puerto))
+        banner = s.recv(1024).decode(errors="ignore")
+        s.close()
+        return banner if banner else "No accesible"
+    except:
+        return "No accesible"
+
+# ============================
+# DETECCIÓN WAF
+# ============================
+
+def detectar_waf(ip):
+    try:
+        headers = str(requests.get(f"http://{ip}").headers).lower()
+        if "cloudflare" in headers:
+            return "Cloudflare Detectado"
+        if "sucuri" in headers:
+            return "Sucuri Detectado"
+        if "incapsula" in headers:
+            return "Incapsula Detectado"
+        return "No se detecta WAF"
+    except:
+        return "No accesible"
+
+# ============================
+# GENERAR PDF
+# ============================
+
+def generar_pdf(nombre_pdf, ip, geo, whois_info, waf, puertos):
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Arial", size=12)
+
+    pdf.cell(0, 10, f"INFORME DE AUDITORÍA - {ip}", ln=True)
+    pdf.ln(5)
+
+    pdf.cell(0, 8, "=== GEO-IP ===", ln=True)
+    for k, v in geo.items():
+        pdf.cell(0, 6, f"{k}: {v}", ln=True)
+
+    pdf.ln(4)
+    pdf.cell(0, 8, "=== WAF ===", ln=True)
+    pdf.cell(0, 6, waf, ln=True)
+
+    pdf.ln(4)
+    pdf.cell(0, 8, "=== PUERTOS ===", ln=True)
+    for p, estado, banner, riesgo, rec, desc in puertos:
+        pdf.multi_cell(0, 6, f"Puerto {p} - {desc} - {estado} - Riesgo: {riesgo}\nBanner: {banner}\nRecomendación: {rec}")
+        pdf.ln(2)
+
+    pdf.ln(4)
+    pdf.cell(0, 8, "=== WHOIS ===", ln=True)
+    pdf.set_font_size(9)
+    pdf.multi_cell(0, 5, whois_info)
+
+    pdf.output(nombre_pdf)
+
+# ============================
+# ENVÍO DE CORREO
+# ============================
+
+def enviar_email(archivo):
+    msg = MIMEMultipart()
+    msg["From"] = REMITENTE
+    msg["To"] = DESTINATARIO
+    msg["Subject"] = "Informe de Auditoría Avanzada"
+    msg.attach(MIMEText("Se adjunta el informe de auditoría en PDF.", "plain"))
+
+    with open(archivo, "rb") as adj:
+        parte = MIMEBase("application", "octet-stream")
+        parte.set_payload(adj.read())
+        encoders.encode_base64(parte)
+        parte.add_header("Content-Disposition", f"attachment; filename={archivo}")
+        msg.attach(parte)
+
+    servidor = smtplib.SMTP_SSL("smtp.gmail.com", 465)
+    servidor.login(REMITENTE, CLAVE_APP)
+    servidor.sendmail(REMITENTE, DESTINATARIO, msg.as_string())
+    servidor.quit()
+
+# ============================
+# PROGRAMA PRINCIPAL
+# ============================
+
+print("=== Auditoría Interna Avanzada ===")
+objetivo = input("Introduce la IP o dominio a escanear: ")
+
+print("\n🔍 Escaneando puertos...")
+puertos_raw = escanear_puertos(objetivo)
+
+print("📡 Obteniendo WHOIS...")
+info_whois = obtener_whois(objetivo)
+
+print("🌍 Obteniendo GEO-IP...")
+info_geo = geoip(objetivo)
+
+print("🛡️ Detectando WAF...")
+info_waf = detectar_waf(objetivo)
+
+# Preparar puertos completos
+puertos_full = []
+for p, estado in puertos_raw:
+    banner = obtener_banner(objetivo, p)
+    nombre, desc, riesgo, rec = PUERTOS_INFO.get(p, ("Desconocido", "Servicio desconocido", "MEDIO", "Investigar"))
+    puertos_full.append((p, estado, banner, riesgo, rec, desc))
+
+# ============================
+# GENERAR TXT (TERMINAL)
+# ============================
+
+nombre_txt = f"informe_auditoria_{objetivo}.txt"
+with open(nombre_txt, "w") as f:
+    f.write(f"=== INFORME DE AUDITORÍA INTERNA ===\nObjetivo: {objetivo}\nFecha: {datetime.now()}\n\n")
+
+    f.write("=== GEOLOCALIZACIÓN ===\n")
+    for k, v in info_geo.items():
+        f.write(f"{k}: {v}\n")
+
+    f.write("\n=== WHOIS ===\n")
+    f.write(info_whois + "\n\n")
+
+    f.write("=== DETECCIÓN DE WAF ===\n")
+    f.write(info_waf + "\n\n")
+
+    f.write("=== PUERTOS ABIERTOS ===\n\n")
+    for p, estado, banner, riesgo, rec, desc in puertos_full:
+        f.write(f"Puerto {p} - {estado} - {desc} - Riesgo {riesgo}\nBanner: {banner}\nRecomendación: {rec}\n\n")
+
+print(f"📄 Informe TXT generado: {nombre_txt}")
+
+# ============================
+# GENERAR PDF
+# ============================
+
+nombre_pdf = f"informe_auditoria_{objetivo}.pdf"
+print("🖨️ Generando informe PDF...")
+generar_pdf(nombre_pdf, objetivo, info_geo, info_whois, info_waf, puertos_full)
+
+# ============================
+# ENVIAR CORREO
+# ============================
+
+print("📧 Enviando correo...")
+enviar_email(nombre_pdf)
+
+print("\n✅ Auditoría finalizada con éxito.\n")
