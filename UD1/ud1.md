@@ -1,7 +1,7 @@
 [Volver Atras ](../README.md)
 
 # UD1 – Análisis del entorno y detección de necesidades tecnológicas
-![ud1](./img/ud1.png)
+![ud1](/UD1/img/ud1.png)
 
 1. **Selección de la empresa o contexto de trabajo**
    
