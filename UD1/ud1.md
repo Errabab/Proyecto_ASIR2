@@ -3,7 +3,6 @@
 # UD1 – Análisis del entorno y detección de necesidades tecnológicas
 ![ud1](./img/ud1.png)
 
-## Índice de apartados
 1. **Selección de la empresa o contexto de trabajo**
    
     El proyecto está orientado a pequeñas y medianas empresas que utilizan páginas web basadas en WordPress, especialmente aquellas que experimentan:
@@ -44,7 +43,7 @@
       * Rastros de malware o ficheros sospechosos.
   
     El entorno real objetivo —la web del instituto— permite ver un ejemplo de WordPress corporativo con estructura típica y plugins institucionales.
-3. **Identificación de necesidades**
+1. **Identificación de necesidades**
     Las necesidades principales que cubre este proyecto son:
 
     🔐 **Necesidades de seguridad**
@@ -67,7 +66,7 @@
        * Tener una visión transparente del estado de su web.
        * Poder reforzar la seguridad sin conocimientos previos.
 
-4. **Guion inicial del proyecto**
+2. **Guion inicial del proyecto**
     1. Identificación del sitio WordPress a analizar y recopilación de información pública.
     2. Creación del script automatizado que realizará las comprobaciones:
        * Versión de WordPress
@@ -82,7 +81,7 @@
     5. Interpretación de vulnerabilidades encontradas y propuestas de mejora.
     6. Documentación completa del proceso, incluyendo capturas, pruebas y logs.
 
-5. **Capturas y scripts — UD1**
+3. **Capturas y scripts — UD1**
    📷 Captura 1 – Página principal de la web objetivo
         ![ud1](./img/cap1-ud1.png)
    📷 Captura 2 – Ejecución inicial del script
