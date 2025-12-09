@@ -1,29 +1,61 @@
-[Volver al índice general](../README.md)
+[Volver Atras ](../README.md)
 
-# UD3 – Planificación y ejecución del proyecto técnico
-![ud1](./img/ud3.png)
+# UD3 – Implementación del Sistema de Análisis de Seguridad Web
 
-## Índice de apartados
+---
 
-1. [Planificación de actividades](./documentos/1_Planificación_de_actividades.md)
-2. [Gestión de recursos y logística](./documentos/2_Gestión_de_recursos_y_logística.md)
-3. [Procedimientos de ejecución](./documentos/3_Procedimientos_de_ejecución.md)
-4. [Gestión de riesgos y seguridad](./documentos/4_Gestión_de_riesgos_y_seguridad.md)
-5. [Valoración económica y control de costes](./documentos/5_Valoración_económica_y_control_de_costes.md)
+## 1. Creación de la máquina virtual
+
+La infraestructura del proyecto ha sido desplegada en **Amazon Web Services (AWS)** mediante una instancia **EC2 con DEbian 13 **.
+
+Parámetros principales:
+- Tipo de instancia: t2.micro
+- Sistema operativo: DEbian 13 
+- Almacenamiento: 30 GB 
+- Usuario: rabab
+- Acceso por SSH
+
+![img](/UD3/img/mv.png)
+![img](/UD3/img/ssh.png)
 
 
-## Referencias
+---
 
-### Documentación técnica
-- GitHub Docs – Gestión de repositorios y control de versiones: https://docs.github.com  
-- Docker Docs – Gestión y monitorización de contenedores: https://docs.docker.com  
-- MariaDB Documentation – Administración y funcionamiento: https://mariadb.com/kb/en/documentation/  
-- OWASP ZAP – Uso de la API para auditorías automatizadas: https://www.zaproxy.org/docs/api/  
-- WPScan Documentation – Auditoría de WordPress: https://wpscan.com/  
-- Nmap Reference Guide – Uso de escáneres durante pruebas: https://nmap.org/book/  
+## 2. Asociación de IP Elástica a la máquina virtual
 
-### Guías de buenas prácticas
-- OWASP Web Security Testing Guide – Pruebas y validación de seguridad: https://owasp.org/www-project-web-security-testing-guide/  
-- OWASP ASVS – Estándares de verificación de seguridad: https://owasp.org/ASVS/  
-- Mozilla Security Guidelines – Buenas prácticas para validación de seguridad: https://infosec.mozilla.org/guidelines/web_security  
-- GitHub Flow – Buenas prácticas de gestión de cambios: https://docs.github.com/en/get-started/quickstart/github-flow  
+Para asegurar que el servidor tenga siempre la misma dirección IP pública, se ha configurado una **IP Elástica** en AWS y se ha asociado a la instancia EC2.
+
+Esta IP permite:
+- Acceso permanente al servidor
+- Uso de dominio fijo
+- Estabilidad del servicio
+- 
+![img](/UD3/img/gruposeguridad.png)
+![img](/UD3/img/interfaz.png)
+![img](/UD3/img/ipelastica.png)
+---
+
+## 3. Creación de los scripts del sistema
+
+Los scripts del sistema se han desarrollado en **Python**, ubicados en el directorio:
+[script completo ](/scripts/Interno%20(white-box)/auditoria_interna_completa.py)
+
+## 4. Ejecución de los scripts
+
+El script se ejecuta desde terminal solicitando  la URL a analizar: 
+![img](/UD3/img/ejecucionS.png)
+
+## 5. Conclusión de la unidad
+
+En esta unidad se ha realizado correctamente:
+
+✅ La creación de la máquina virtual  
+✅ La asociación de la IP Elástica  
+✅ El desarrollo de los scripts  
+✅ La ejecución completa del sistema  
+
+El sistema queda totalmente operativo para realizar auditorías de seguridad web.
+
+
+
+---

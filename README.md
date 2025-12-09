@@ -1,53 +1,59 @@
-# Proyecto_2ASIR
+#  TFG – Sistema Automatizado de Análisis de Seguridad Web para WordPress
 
-
-
-# UD1 – Infraestructura Empresarial Segura y Automatizada
-![ud1](./img/ud1.png)
-## Índice del proyecto
-
-### [UD1 – Análisis del entorno y detección de necesidades tecnológicas](./UD1/ud1.md)
-1. Selección de la empresa o contexto de trabajo
-2. Análisis del entorno
-3. Identificación de necesidades
-4. Guion inicial del proyecto
-5. Capturas y scripts — UD1
+Este proyecto desarrolla una plataforma **SaaS de auditoría de seguridad web** orientada a **PYMEs con sitios WordPress**, desplegada sobre **Amazon Web Services (AWS)**.
 
 ---
 
-### [UD2 – Diseño técnico de la infraestructura empresarial segura y automatizada](./UD2/ud2.md) 
-1. Diseño lógico y fisico de la infraestructura
-2. Seguridad planteada
-3. Herramientas y tecnologías empleadas
-4. Documentación técnica
-5. Capturas y scripts — UD2
----
+##  Unidades del Proyecto
 
-### [UD3 – Planificación y ejecución del proyecto](./UD3/ud3.md)
-1. Cronograma
-2. Procedimientos de ejecución
-3. Pruebas funcionales
-4. Capturas y scripts — UD3
-
----
-
-### [UD4 – Seguimiento, control y evaluación del proyecto](./UD4/ud4.md)
-1. Control del proyecto
-2. Evaluación del proyecto
-3. Documentación de cierre
-4. Capturas — UD4
+### [UD1 – Análisis del Entorno y Detección de Necesidades Tecnológicas](/UD1/ud1.md)
+- Selección del sector objetivo (PYMEs con WordPress)
+- Análisis del mercado en España
+- Identificación de necesidades de seguridad
+- Estudio de la competencia
+- Justificación del proyecto
+- Definición de objetivos
+- Alcance del sistema
+- Justificación técnica
+- Estructura de directorios
 
 ---
 
-**Diseño de Infraestructura Empresarial Segura y Automatizada**
+### [UD2 – Diseño Técnico de la Infraestructura Empresarial Segura](/UD2/ud2.md)
+- Arquitectura general del sistema
+- Diseño lógico y físico en AWS
+- Configuración de EC2, IP Elástica y Security Groups
+- Separación de área de desarrollo y producción
+- Estructura detallada de directorios
+- Descripción de módulos
+- Ejemplos de código funcional
 
-![Redes](https://img.shields.io/badge/Redes-SRI-blue)
-![Sistemas Operativos](https://img.shields.io/badge/SO-ASO-orange)
-![Servicios y Automatización](https://img.shields.io/badge/SAD%20%2F%20IAW-lightblue)
-![Bases de datos](https://img.shields.io/badge/SGBD-MySQL%20%2F%20PostgreSQL-green)
-![Seguridad](https://img.shields.io/badge/Seguridad-IPE2-red)
-![Inglés Técnico](https://img.shields.io/badge/Inglés-INGLÉS-yellow)
-![Escalabilidad y Cloud](https://img.shields.io/badge/Infraestructura-Cloud%20%26%20Escalable-purple)
+---
 
-# Autor
-Errabab Salec Ahriem
+### [UD3 – Implementación del Sistema de Análisis de Seguridad](/UD3/ud3.md)
+- Creación de la máquina virtual en AWS
+- Asociación de IP Elástica a la máquina virtual
+- Creación y organización de los scripts del sistema
+- Ejecución de los scripts de análisis
+- Generación del informe final en PDF
+- Verificación del funcionamiento completo del sistema
+
+
+## 🛠 Tecnologías Utilizadas
+- AWS EC2 + IP Elástica
+- Debian 13
+- Python 3
+- WordPress + PHP 8.1
+- MariaDB 
+- Apache / Nginx
+- Nmap
+- ReportLab
+- Flask
+
+---
+
+## 👩‍💻 Autora del Proyecto
+**Errabab Salec Ahriem**  
+TFG – Administración de Sistemas Informáticos en Red (ASIR)
+
+---
