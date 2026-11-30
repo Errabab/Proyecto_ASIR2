@@ -37,7 +37,7 @@
 - Generador de informes PDF
 - Sistema de logs
 - Conexión a BD
-- 
+  
 [script completo ](/scripts/Interno%20(white-box)/auditoria_interna_completa.py)
 ---
 
