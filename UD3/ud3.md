@@ -29,7 +29,7 @@ Esta IP permite:
 - Acceso permanente al servidor
 - Uso de dominio fijo
 - Estabilidad del servicio
-- 
+  
 ![img](/UD3/img/gruposeguridad.png)
 ![img](/UD3/img/interfaz.png)
 ![img](/UD3/img/ipelastica.png)
