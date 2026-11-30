@@ -41,7 +41,7 @@ PUERTOS_INFO = {
 # ============================
 def enviar_informe(ruta_informe):
     remitente = "esalahr535@g.educaand.es"
-    contraseña = "lqdj uhid csff cjfd"  # contraseña de aplicación Gmail
+    contraseña = "xxx"  # contraseña de aplicación Gmail
     destinatario = "rababsalecahrayam@gmail.com"
 
     asunto = "Informe de Auditoría Interna"
